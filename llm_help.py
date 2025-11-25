@@ -72,6 +72,8 @@ def process_keywords_file(input_file='keywords_results.json', output_file='keywo
     # Load existing results
     keywords_results = load_existing_results(input_file)
     existing_keywords_results = load_existing_results(output_file)
+    if not existing_keywords_results:
+        existing_keywords_results = keywords_results.copy()
 
 
     for term, term_dict in keywords_results.items():
@@ -83,11 +85,11 @@ def process_keywords_file(input_file='keywords_results.json', output_file='keywo
             continue
         llm_results = run_llm_on_keyword(term, term_dict)
 
-        keywords_results[term]['llm_suggestion'] = llm_results
+        existing_keywords_results[term]['llm_suggestion'] = llm_results
 
-        save_results(output_file, keywords_results)
+        save_results(output_file, existing_keywords_results)
 
-    return keywords_results
+    return existing_keywords_results
 
 
 # Example usage
