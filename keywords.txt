@@ -1,0 +1,167 @@
+Green Lending
+Qualifying Activity
+Nature Positive Activity
+Green Loan
+Borrower
+Nature-Positive Loan
+Contractual Agreements
+Lender
+Operator
+Risk
+NPA Assessment
+Risk Score
+Monitoring Mechanisms
+NPA Goals
+Biodiversity Indicators
+Matching Operator
+Loan
+Loan Allocation
+Lending Terms
+Risk Comparison
+Biodiversity Impact
+Failed NPA
+Monitoring Targets
+Loan Default Conditions
+Risk Analysis
+Communication Mechanisms
+Loan Terms
+Grouped NPAs
+Funding Source
+Monitoring Timeline
+Consolidated Report
+Monitoring Report
+Measurement Criteria
+Water Quality
+Frequency
+Monitoring Assessment
+Risk Score Validity Period
+Success Rate
+Certification Level
+Risk Factors
+Ecosystem Degradation
+Operator Reliability
+Geolocation
+Ecosystem
+Compatibility
+Contractual Clauses
+Lender Recourse
+Financial Breakdown
+Coordinates
+Ecosystem Classification
+NUTS region
+Funding Status
+NbS Drafted
+NbS Funded
+NbS Open to Funding
+Data sources
+Aggregate
+weighted average
+Worst-case scenario
+registered NbS
+Financial allocation
+Loan proceeds
+NPA constraints
+NPA Failure
+NPA success
+Loan default
+Obligations tracking
+Risk Index Framework
+Risk Index
+Risk Framework pipeline
+ecological factors
+land-use factors
+vulnerability zones
+Nature-based Solution categories
+biodiversity risk
+Decision Support Tool
+policy-makers
+restoration measures
+adaptation measures
+policy priorities
+Relevant Species Potential Index
+European scales
+national scales
+protected areas
+selected region
+temperature anomalies
+land fragmentation
+habitat loss
+urban expansion areas
+relevant species
+Ecosystem Type
+biodiversity hotspots
+ecological characteristics
+methodological characteristics
+societal characteristics
+climate variables
+land-use intensity
+ecosystem integrity
+urban sprawl
+agricultural pressure
+climate anomalies
+species richness
+species diversity
+ecosystem pressures
+weighting schemes
+ecological sensitivity
+exposure
+adaptive capacity
+risk computation
+temporal dynamics
+mid-century projections
+late-century projections
+spatial patterns
+DST qualitative categories
+Priority for Restoration
+Stable Ecosystem
+ecosystem services
+species resilience
+data harmonisation and validation
+occupancy values
+abundance values
+specificity values
+detectability values
+geographical data
+species distribution
+CORINE classes
+CMIP6 bioclimatic variables
+spatial resolution
+grid-level computation
+risk class thresholds
+risk classes
+spatial operations
+intersection
+buffer
+zonal statistics
+thematic maps
+coordinate reference systems
+resolution standards
+spatial alignment
+long-term projections
+climate change
+land-use change
+risk aggregation algorithm
+relative weights
+environmental pressure indicators
+occupancy variable
+detectability variable
+abundance variable
+species relevance
+Species Distribution Models
+temporal comparison of risk maps
+risk map
+spatial pattern
+risk intensity
+data quality and handling
+interpolation
+exclusion
+reweighting
+data transformation
+model compatibility
+data storage and versioning
+data visualisation
+data formats
+climate data
+land-use data
+biodiversity data
+NbS category
