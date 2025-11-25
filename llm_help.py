@@ -71,13 +71,16 @@ def save_results(output_file, results_dict):
 def process_keywords_file(input_file='keywords_results.json', output_file='keywords_results_improved.json'):
     # Load existing results
     keywords_results = load_existing_results(input_file)
+    existing_keywords_results = load_existing_results(output_file)
 
 
     for term, term_dict in keywords_results.items():
         print(f"\n{'='*50}")
         print(f"Recommendation for: '{term}'")
         print(f"{'='*50}")
-
+        if existing_keywords_results.get(term, {}).get('llm_suggestion'):
+            print(f"Skipping '{term}' as it already has LLM suggestion.")
+            continue
         llm_results = run_llm_on_keyword(term, term_dict)
 
         keywords_results[term]['llm_suggestion'] = llm_results
