@@ -1,0 +1,745 @@
+@prefix biofineu: <https://w3id.org/biofineu/> .
+@prefix corine: <http://www.w3.org/2015/03/corine#> .
+@prefix cwr: <http://www.fao.org/aims/aos/cwr.owl#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix fibo-fbc: <https://spec.edmcouncil.org/fibo/ontology/FBC/DebtAndEquities/Debt/> .
+@prefix fibo-fnd-agr: <https://spec.edmcouncil.org/fibo/ontology/FND/Agreements/Contracts/> .
+@prefix fibo-fnd-pty: <https://spec.edmcouncil.org/fibo/ontology/FND/Parties/Parties/> .
+@prefix fibo-fnd-utl-alx: <https://spec.edmcouncil.org/fibo/ontology/FND/Utilities/Analytics/> .
+@prefix fibo-loan: <https://spec.edmcouncil.org/fibo/ontology/LOAN/LoansSpecific/GreenLoans/> .
+@prefix fibo-sec: <https://spec.edmcouncil.org/fibo/ontology/SEC/Debt/Bonds/> .
+@prefix gemet: <http://www.eionet.europa.eu/gemet/concept/> .
+@prefix geo: <http://www.opengis.net/ont/geosparql#> .
+@prefix gfvo: <http://www.biointerchange.org/gfvo#> .
+@prefix lcc-cr: <https://www.omg.org/spec/LCC/Countries/CountryRepresentation/> .
+@prefix loterre: <http://data.loterre.fr/ark:/67375/BLH-FHNG3BCR-H> .
+@prefix sdgio: <http://purl.unep.org/sdg/> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix time: <http://www.w3.org/2006/time#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+biofineu:NbS a owl:Class ;
+    owl:equivalentClass gemet:15379 ;
+    rdfs:subClassOf cwr:Ecosystem,
+        [ a owl:Restriction ;
+          owl:onProperty biofineu:containsNbSProduct ;
+          owl:cardinality 1
+        ],
+        [ a owl:Restriction ;
+          owl:onProperty biofineu:hasGeolocation ;
+          owl:someValuesFrom geo:Geometry
+        ],
+        [ a owl:Restriction ;
+          owl:onProperty biofineu:hasRiskProfile ;
+          owl:someValuesFrom biofineu:RiskScore
+        ] ;
+    rdfs:label "Nature-based Solution" ;
+    skos:definition "cost-effective approach that uses nature to deliver a range of critical services (wetlands for flood mitigation, carbon sequestration, improved air quality) that provides environmental, social and economic benefits, helping to build resilience by bringing more natural features and processes into the cities, landscapes and seascapes through locally adapted, resource-efficient and systemic interventions"@en .
+
+# Properties for NbS - with connections to existing terms where possible
+biofineu:containsNbSProduct a owl:ObjectProperty ;
+    rdfs:domain biofineu:NbS ;
+    rdfs:range biofineu:NbSProduct ;
+    rdfs:label "contains NBS product" ;
+    rdfs:comment "Links an NbS to its single associated financial product." .
+
+biofineu:hasGeolocation a owl:ObjectProperty ;
+    rdfs:domain biofineu:NbS ;
+    rdfs:range geo:Geometry ;
+    rdfs:label "has geolocation" ;
+    rdfs:comment "The geographical polygon where the NbS is implemented." .
+
+biofineu:hasLandCoverClassification a owl:ObjectProperty ;
+    rdfs:domain biofineu:NbS ;
+    rdfs:range corine:CorineLandCover ;
+    rdfs:label "has land cover classification" ;
+    rdfs:comment "Classifies the NbS location using CORINE land cover classes." .
+
+biofineu:hasRiskProfile a owl:ObjectProperty ;
+    rdfs:domain biofineu:NbS ;
+    rdfs:range biofineu:RiskScore ;
+    rdfs:label "has risk profile" ;
+    rdfs:comment "The specific climate change and ecological risk profile for the NbS location." .
+
+biofineu:hasRelevantSpecies a owl:ObjectProperty ;
+    rdfs:domain biofineu:NbS ;
+    rdfs:range bio:Organism ;
+    rdfs:label "has relevant species" ;
+    rdfs:comment "Species relevant to the NbS location and its biodiversity goals." .
+
+
+
+
+biofineu:NbSProduct a owl:Class ;
+    rdfs:subClassOf [ a owl:Restriction ;
+          owl:onProperty biofineu:isContainedInNbS ;
+          owl:cardinality 1
+        ],
+        [ a owl:Restriction ;
+          owl:onProperty biofineu:hasBorrower ;
+          owl:someValuesFrom fibo-fbc:Borrower
+        ],
+        [ a owl:Restriction ;
+          owl:onProperty biofineu:hasFundingSource ;
+          owl:minCardinality 1
+        ],
+        [ a owl:Restriction ;
+          owl:onProperty biofineu:hasPurpose ;
+          owl:someValuesFrom fibo-loan:LoanPurpose
+        ] ;
+    rdfs:label "NBS Product" ;
+    rdfs:comment "A financial product associated with a Nature-based Solution, involving various stakeholders and roles." .
+
+biofineu:isContainedInNbS a owl:ObjectProperty ;
+    owl:inverseOf biofineu:containsNbSProduct ;
+    rdfs:label "is contained in NBS" ;
+    rdfs:comment "Links an NbSProduct to its single associated NbS." .
+
+biofineu:hasPurpose a owl:ObjectProperty ;
+    rdfs:domain biofineu:NbSProduct ;
+    rdfs:range fibo-loan:LoanPurpose ;
+    rdfs:label "has purpose" ;
+    rdfs:comment "The intended use of funds for this NbS product." .
+
+# Property connecting LoanPurpose to NaturePositiveActivity
+biofineu:hasPlannedActivity a owl:ObjectProperty ;
+    rdfs:domain fibo-loan:LoanPurpose ;
+    rdfs:range biofineu:NaturePositiveActivity ;
+    rdfs:label "has planned activity" ;
+    rdfs:comment "Links a loan purpose to planned nature-positive activities." .
+
+# Role class and subclasses
+biofineu:Role a owl:Class ;
+    rdfs:subClassOf fibo-fnd-pty:Role ;
+    rdfs:label "Role" ;
+    rdfs:comment "A role that a party can have in an NbS product." .
+
+biofineu:FunderRole a owl:Class ;
+    rdfs:subClassOf biofineu:Role ;
+    rdfs:label "Funder Role" ;
+    rdfs:comment "Role of providing funding for an NbS product." .
+
+biofineu:LandOwnerRole a owl:Class ;
+    rdfs:subClassOf biofineu:Role ;
+    rdfs:label "Land Owner Role" ;
+    rdfs:comment "Role of owning the land where an NbS is implemented." .
+
+biofineu:OperatorRole a owl:Class ;
+    rdfs:subClassOf biofineu:Role ;
+    rdfs:label "Operator Role" ;
+    rdfs:comment "Role of operating/managing an NbS implementation." .
+
+biofineu:AuditorRole a owl:Class ;
+    rdfs:subClassOf biofineu:Role ;
+    rdfs:label "Auditor Role" ;
+    rdfs:comment "Role of auditing an NbS product." .
+
+biofineu:CertifierRole a owl:Class ;
+    rdfs:subClassOf biofineu:Role ;
+    rdfs:label "Certifier Role" ;
+    rdfs:comment "Role of certifying an NbS product." .
+
+biofineu:BorrowerRole a owl:Class ;
+    rdfs:subClassOf fibo-fbc:Borrower ;
+    rdfs:subClassOf biofineu:Role ;
+    rdfs:label "Borrower Role" ;
+    rdfs:comment "Role of borrowing funds for an NbS product." .
+
+biofineu:LocalGovernmentRole a owl:Class ;
+    rdfs:subClassOf biofineu:Role ;
+    rdfs:label "Local Government Role" ;
+    rdfs:comment "Role of local government/municipality in an NbS product." .
+
+biofineu:hasRole a owl:ObjectProperty ;
+    rdfs:domain fibo-fnd-pty:Party ;
+    rdfs:range biofineu:Role ;
+    rdfs:label "has role" ;
+    rdfs:comment "Indicates that a party has a specific role." .
+
+biofineu:involvesRole a owl:ObjectProperty ;
+    rdfs:domain biofineu:NbSProduct ;
+    rdfs:range biofineu:Role ;
+    rdfs:label "involves role" ;
+    rdfs:comment "Indicates that a role is involved in this NbS product." .
+
+# Add direct properties for convenience alongside role-based approach
+biofineu:hasManager a owl:ObjectProperty ;
+    rdfs:subPropertyOf biofineu:involvesRole ;
+    rdfs:domain biofineu:NbSProduct ;
+    rdfs:range fibo-fnd-pty:Party ;
+    rdfs:label "has manager" ;
+    rdfs:comment "Organization or individual that manages the NbS product." .
+
+biofineu:hasFundingSource a owl:ObjectProperty ;
+    rdfs:subPropertyOf biofineu:involvesRole ;
+    rdfs:domain biofineu:NbSProduct ;
+    rdfs:range fibo-fnd-pty:Party ;
+    rdfs:label "has funding source" ;
+    rdfs:comment "Funder or investor providing capital for the NbS product." ;
+    rdfs:subPropertyOf fibo-sec:hasFundingSource .
+
+biofineu:hasOperator a owl:ObjectProperty ;
+    rdfs:subPropertyOf biofineu:involvesRole ;
+    rdfs:domain biofineu:NbSProduct ;
+    rdfs:range fibo-fnd-pty:Party ;
+    rdfs:label "has operator" ;
+    rdfs:comment "Land manager or operator responsible for implementing the NbS." .
+
+biofineu:hasAuditor a owl:ObjectProperty ;
+    rdfs:subPropertyOf biofineu:involvesRole ;
+    rdfs:domain biofineu:NbSProduct ;
+    rdfs:range fibo-fnd-pty:Party ;
+    rdfs:label "has auditor" ;
+    rdfs:comment "Organization or individual auditing the NbS product." .
+
+biofineu:hasCertifier a owl:ObjectProperty ;
+    rdfs:subPropertyOf biofineu:involvesRole ;
+    rdfs:domain biofineu:NbSProduct ;
+    rdfs:range fibo-fnd-pty:Party ;
+    rdfs:label "has certifier" ;
+    rdfs:comment "Organization or individual certifying the NbS product." .
+
+biofineu:hasLandOwner a owl:ObjectProperty ;
+    rdfs:subPropertyOf biofineu:involvesRole ;
+    rdfs:domain biofineu:NbSProduct ;
+    rdfs:range fibo-fnd-pty:Party ;
+    rdfs:label "has land owner" ;
+    rdfs:comment "Owner of the land where the NbS is implemented." .
+
+biofineu:hasBorrower a owl:ObjectProperty ;
+    rdfs:subPropertyOf biofineu:involvesRole ;
+    rdfs:domain biofineu:NbSProduct ;
+    rdfs:range fibo-fbc:Borrower ;
+    rdfs:label "has borrower" ;
+    rdfs:comment "Party receiving the loan/funding for the NbS product." .
+
+:hasManagerRoleEquivalent a owl:ObjectProperty ;
+    owl:propertyChainAxiom (biofineu:hasManager [ owl:inverseOf biofineu:hasRole ] ) .
+
+biofineu:NbSProduct rdfs:subClassOf
+    [ a owl:Restriction ;
+      owl:onProperty biofineu:hasFundingSource ;
+      owl:minCardinality 1
+    ] .
+
+
+
+
+# NaturePositiveActivity Class Definition - Simple and extensible
+biofineu:NaturePositiveActivity a owl:Class ;
+    rdfs:subClassOf [ a owl:Restriction ;
+          owl:onProperty biofineu:hasEvaluationMethod ;
+          owl:minCardinality 1
+        ] ;
+    rdfs:label "Nature Positive Activity" ;
+    rdfs:comment "A planned activity that contributes to biodiversity and ecosystem restoration, extended from EU taxonomy." .
+
+# Simple placeholder classes for future refinement
+biofineu:BiodiversityParameter a owl:Class ;
+    rdfs:label "Biodiversity Parameter" ;
+    rdfs:comment "Placeholder for specific biodiversity parameters (e.g., species groups, habitat types). Can be refined later." .
+
+biofineu:EcosystemService a owl:Class ;
+    rdfs:label "Ecosystem Service" ;
+    rdfs:comment "Placeholder for ENCORE ecosystem services classification. Can be refined with hierarchy later." .
+
+biofineu:EvaluationCriteria a owl:Class ;
+    rdfs:label "Evaluation Criteria" ;
+    rdfs:comment "Placeholder for evaluation methods and criteria. Can be refined later." .
+
+biofineu:focusesOnRelevantSpecies a owl:ObjectProperty ;
+    rdfs:domain biofineu:NaturePositiveActivity ;
+    owl:equivalentProperty biofineu:hasRelevantSpecies ;
+    rdfs:label "focuses on relevant species" ;
+    rdfs:comment "Species that are the focus of this nature-positive activity (same as relevant species in the NbS)." .
+
+biofineu:hasBiodiversityParameter a owl:ObjectProperty ;
+    rdfs:domain biofineu:NaturePositiveActivity ;
+    rdfs:range biofineu:BiodiversityParameter ;
+    rdfs:label "has biodiversity parameter" ;
+    rdfs:comment "Specific biodiversity parameters targeted by this activity." .
+
+biofineu:usesEcosystemService a owl:ObjectProperty ;
+    rdfs:domain biofineu:NaturePositiveActivity ;
+    rdfs:range biofineu:EcosystemService ;
+    rdfs:label "uses ecosystem service" ;
+    rdfs:comment "ENCORE ecosystem service used to define dependencies and impacts." .
+
+biofineu:hasEvaluationMethod a owl:ObjectProperty ;
+    rdfs:domain biofineu:NaturePositiveActivity ;
+    rdfs:range biofineu:EvaluationCriteria ;
+    rdfs:label "has evaluation method" ;
+    rdfs:comment "Criteria and methods for evaluating this activity." .
+
+# Properties to connect LoanPurpose to biodiversity concepts through NPA
+biofineu:hasBiodiversityFocus a owl:ObjectProperty ;
+    owl:propertyChainAxiom (biofineu:hasPlannedActivity biofineu:focusesOnRelevantSpecies) ;
+    rdfs:domain fibo-loan:LoanPurpose ;
+    rdfs:range bio:Organism ;
+    rdfs:label "has biodiversity focus" ;
+    rdfs:comment "The species that are the focus of this loan purpose (via planned activities)." .
+
+biofineu:targetsBiodiversityParameters a owl:ObjectProperty ;
+    owl:propertyChainAxiom (biofineu:hasPlannedActivity biofineu:hasBiodiversityParameter) ;
+    rdfs:domain fibo-loan:LoanPurpose ;
+    rdfs:range biofineu:BiodiversityParameter ;
+    rdfs:label "targets biodiversity parameters" ;
+    rdfs:comment "Biodiversity parameters targeted by this loan purpose (via planned activities)." .
+
+biofineu:involvesEcosystemServices a owl:ObjectProperty ;
+    owl:propertyChainAxiom (biofineu:hasPlannedActivity biofineu:usesEcosystemService) ;
+    rdfs:domain fibo-loan:LoanPurpose ;
+    rdfs:range biofineu:EcosystemService ;
+    rdfs:label "involves ecosystem services" ;
+    rdfs:comment "Ecosystem services involved in this loan purpose (via planned activities)." .
+
+# Add a direct summary property from LoanPurpose to relevant species
+biofineu:hasRelevantSpeciesSummary a owl:DatatypeProperty ;
+    rdfs:domain fibo-loan:LoanPurpose ;
+    rdfs:range xsd:string ;
+    rdfs:label "has relevant species summary" ;
+    rdfs:comment "Text summary of the relevant species focus for this loan purpose." .
+
+# RISK SCORE FRAMEWORK
+
+
+# RiskScore Class Definition - reusing existing gfvo:Score term
+biofineu:RiskScore a owl:Class ;
+    owl:equivalentClass gfvo:Score ;
+    rdfs:subClassOf [ a owl:Restriction ;
+          owl:onProperty biofineu:hasValidityPeriod ;
+          owl:someValuesFrom time:TemporalDuration
+        ],
+        [ a owl:Restriction ;
+          owl:onProperty biofineu:hasCalculationDate ;
+          owl:someValuesFrom xsd:dateTime
+        ],
+        [ a owl:Restriction ;
+          owl:onProperty biofineu:calculatedForRegion ;
+          owl:someValuesFrom geo:Geometry
+        ] ;
+    rdfs:label "Risk Score" ;
+    rdfs:comment "A specific risk calculation for a geographical region at a point in time, potentially raster-based (1x1km grid)." .
+
+# Properties for RiskScore
+biofineu:hasValidityPeriod a owl:ObjectProperty ;
+    rdfs:domain biofineu:RiskScore ;
+    rdfs:range time:TemporalDuration ;
+    rdfs:label "has validity period" ;
+    rdfs:comment "How many years this risk score is valid for." .
+
+biofineu:hasCalculationDate a owl:DatatypeProperty ;
+    rdfs:domain biofineu:RiskScore ;
+    rdfs:range xsd:dateTime ;
+    rdfs:label "has calculation date" ;
+    rdfs:comment "When this risk score was last calculated." .
+
+biofineu:calculatedForRegion a owl:ObjectProperty ;
+    rdfs:domain biofineu:RiskScore ;
+    rdfs:range geo:Geometry ;
+    rdfs:label "calculated for region" ;
+    rdfs:comment "The geographical region (WKT polygon) this risk score applies to." .
+
+biofineu:hasRiskValue a owl:DatatypeProperty ;
+    rdfs:domain biofineu:RiskScore ;
+    rdfs:range xsd:float ;
+    rdfs:label "has risk value" ;
+    rdfs:comment "The numerical risk score value." .
+
+
+biofineu:hasRasterData a owl:DatatypeProperty ;
+    rdfs:domain biofineu:RiskScore ;
+    rdfs:range xsd:string ;
+    rdfs:label "has raster data" ;
+    rdfs:comment "JSON string representing raster data with array (numpy array representation), dimensions, cell size, and metadata." .
+
+
+
+# RiskComponent Class Definition
+biofineu:RiskComponent a owl:Class ;
+    rdfs:subClassOf [ a owl:Restriction ;
+          owl:onProperty biofineu:hasComponentValue ;
+          owl:someValuesFrom xsd:float
+        ],
+        [ a owl:Restriction ;
+          owl:onProperty biofineu:usesDataSource ;
+          owl:minCardinality 1
+        ] ;
+    rdfs:label "Risk Component" ;
+    rdfs:comment "Individual component that contributes to the overall risk score." .
+
+# Subclasses of RiskComponent
+biofineu:SpeciesSuitabilityRisk a owl:Class ;
+    rdfs:subClassOf biofineu:RiskComponent ;
+    rdfs:label "Species Suitability Risk" ;
+    rdfs:comment "Risk component based on species suitability scores from GBIF data." .
+
+biofineu:UrbanizationRisk a owl:Class ;
+    rdfs:subClassOf biofineu:RiskComponent ;
+    rdfs:label "Urbanization Risk" ;
+    rdfs:comment "Risk component based on urbanization predictions and urban sprawl models." .
+
+biofineu:ClimateRisk a owl:Class ;
+    rdfs:subClassOf biofineu:RiskComponent ;
+    rdfs:label "Climate Risk" ;
+    rdfs:comment "Risk component based on climate features (bio variables BIO1-BIO19) and climate change models." .
+# RiskComponent Class Definition
+biofineu:RiskComponent a owl:Class ;
+    rdfs:subClassOf [ a owl:Restriction ;
+          owl:onProperty biofineu:hasComponentValue ;
+          owl:someValuesFrom xsd:float
+        ],
+        [ a owl:Restriction ;
+          owl:onProperty biofineu:usesDataSource ;
+          owl:minCardinality 1
+        ] ;
+    rdfs:label "Risk Component" ;
+    rdfs:comment "Individual component that contributes to the overall risk score." .
+
+# Subclasses of RiskComponent
+biofineu:SpeciesSuitabilityRisk a owl:Class ;
+    rdfs:subClassOf biofineu:RiskComponent ;
+    rdfs:label "Species Suitability Risk" ;
+    rdfs:comment "Risk component based on species suitability scores from GBIF data." .
+
+biofineu:UrbanizationRisk a owl:Class ;
+    rdfs:subClassOf biofineu:RiskComponent ;
+    rdfs:label "Urbanization Risk" ;
+    rdfs:comment "Risk component based on urbanization predictions and urban sprawl models." .
+
+biofineu:ClimateRisk a owl:Class ;
+    rdfs:subClassOf biofineu:RiskComponent ;
+    rdfs:label "Climate Risk" ;
+    rdfs:comment "Risk component based on climate features (bio variables BIO1-BIO19) and climate change models." .
+
+# RiskFrameworkDataSource class
+biofineu:RiskFrameworkDataSource a owl:Class ;
+    rdfs:label "Risk Framework Data Source" ;
+    rdfs:comment "Source of data used specifically in biodiversity risk calculations (GBIF API, climate models, urbanization predictions, etc.)." .
+
+# Properties for RiskComponent
+biofineu:hasComponentValue a owl:DatatypeProperty ;
+    rdfs:domain biofineu:RiskComponent ;
+    rdfs:range xsd:float ;
+    rdfs:label "has component value" ;
+    rdfs:comment "The numerical value of this risk component." .
+
+biofineu:usesDataSource a owl:ObjectProperty ;
+    rdfs:domain biofineu:RiskComponent ;
+    rdfs:range biofineu:RiskFrameworkDataSource ;
+    rdfs:label "uses data source" ;
+    rdfs:comment "Risk framework data source used to calculate this risk component." .
+
+biofineu:hasCalculationMethod a owl:DatatypeProperty ;
+    rdfs:domain biofineu:RiskComponent ;
+    rdfs:range xsd:string ;
+    rdfs:label "has calculation method" ;
+    rdfs:comment "Description of how this component is calculated (algorithm, model)." .
+
+biofineu:hasWeight a owl:DatatypeProperty ;
+    rdfs:domain biofineu:RiskComponent ;
+    rdfs:range xsd:float ;
+    rdfs:label "has weight" ;
+    rdfs:comment "Weight of this component in the overall risk aggregation." .
+
+# Property connecting RiskScore to its components
+biofineu:hasRiskComponent a owl:ObjectProperty ;
+    rdfs:domain biofineu:RiskScore ;
+    rdfs:range biofineu:RiskComponent ;
+    rdfs:label "has risk component" ;
+    rdfs:comment "Individual risk components that make up this overall risk score." .
+
+# Property for component-specific data
+biofineu:hasComponentRasterData a owl:DatatypeProperty ;
+    rdfs:domain biofineu:RiskComponent ;
+    rdfs:range xsd:string ;
+    rdfs:label "has component raster data" ;
+    rdfs:comment "JSON string with raster data specific to this risk component." .
+
+# Properties for RiskFrameworkDataSource
+biofineu:hasDataSourceType a owl:DatatypeProperty ;
+    rdfs:domain biofineu:RiskFrameworkDataSource ;
+    rdfs:range xsd:string ;
+    rdfs:label "has data source type" ;
+    rdfs:comment "Type of data source (e.g., 'GBIF_API', 'Urbanization_Model', 'Climate_Model_CMIP6')." .
+
+biofineu:hasModelVersion a owl:DatatypeProperty ;
+    rdfs:domain biofineu:RiskFrameworkDataSource ;
+    rdfs:range xsd:string ;
+    rdfs:label "has model version" ;
+    rdfs:comment "Version of the model or data source (e.g., 'CMIP6', 'SSP5-8.5')." .
+
+biofineu:forSpecies a owl:ObjectProperty ;
+    rdfs:domain biofineu:SpeciesSuitabilityRisk ;
+    rdfs:range bio:Organism ;
+    rdfs:label "for species" ;
+    rdfs:comment "The species this suitability risk applies to." .
+
+biofineu:hasSuitabilityScore a owl:DatatypeProperty ;
+    rdfs:domain biofineu:SpeciesSuitabilityRisk ;
+    rdfs:range xsd:float ;
+    rdfs:label "has suitability score" ;
+    rdfs:comment "Suitability score for the species in the region." .
+
+biofineu:usesClimateModel a owl:DatatypeProperty ;
+    rdfs:domain biofineu:ClimateRisk ;
+    rdfs:range xsd:string ;
+    rdfs:label "uses climate model" ;
+    rdfs:comment "Climate model used (e.g., 'ssp-585', 'ssp-245')." .
+
+biofineu:forTimePeriod a owl:DatatypeProperty ;
+    rdfs:domain biofineu:ClimateRisk ;
+    rdfs:range xsd:string ;
+    rdfs:label "for time period" ;
+    rdfs:comment "Time period for climate projections (e.g., '2021-2060', 'mid-century')." .
+
+
+
+
+
+
+
+
+
+# UnderwritingFramework Class Definition
+biofineu:UnderwritingFramework a owl:Class ;
+    rdfs:subClassOf [ a owl:Restriction ;
+          owl:onProperty biofineu:usesRiskScore ;
+          owl:someValuesFrom biofineu:RiskScore
+        ],
+        [ a owl:Restriction ;
+          owl:onProperty biofineu:employsAlgorithm ;
+          owl:someValuesFrom biofineu:RiskAggregationAlgorithm
+        ] ;
+    rdfs:label "Underwriting Framework" ;
+    rdfs:comment "Framework for financial decision-making that uses biodiversity risk scores to assess NbS investments." .
+
+# RiskAggregationAlgorithm Class Definition
+biofineu:RiskAggregationAlgorithm a owl:Class ;
+    rdfs:subClassOf [ a owl:Restriction ;
+          owl:onProperty biofineu:hasWeightingScheme ;
+          owl:someValuesFrom biofineu:WeightingScheme
+        ] ;
+    rdfs:label "Risk Aggregation Algorithm" ;
+    rdfs:comment "Algorithm that combines individual risk components into an overall risk score, defining weighting schemes and temporal dynamics." .
+
+biofineu:usesRiskScore a owl:ObjectProperty ;
+    rdfs:domain biofineu:UnderwritingFramework ;
+    rdfs:range biofineu:RiskScore ;
+    rdfs:label "uses risk score" ;
+    rdfs:comment "Indicates that this underwriting framework uses specific risk scores for decision making." .
+
+biofineu:employsAlgorithm a owl:ObjectProperty ;
+    rdfs:domain biofineu:UnderwritingFramework ;
+    rdfs:range biofineu:RiskAggregationAlgorithm ;
+    rdfs:label "employs algorithm" ;
+    rdfs:comment "Algorithm used by this underwriting framework to aggregate and evaluate risks." .
+
+biofineu:hasWeightingScheme a owl:ObjectProperty ;
+    rdfs:domain biofineu:RiskAggregationAlgorithm ;
+    rdfs:range biofineu:WeightingScheme ;
+    rdfs:label "has weighting scheme" ;
+    rdfs:comment "Weighting scheme defining how different risk components are combined." .
+
+# WeightingScheme class
+biofineu:WeightingScheme a owl:Class ;
+    owl:equivalentClass fibo-fnd-utl-alx:WeightingFunction ;
+    rdfs:label "Weighting Scheme" ;
+    rdfs:comment "Defines relative weights for different factors in risk aggregation." .
+
+# Additional properties for temporal dynamics
+biofineu:handlesTemporalDynamics a owl:DatatypeProperty ;
+    rdfs:domain biofineu:RiskAggregationAlgorithm ;
+    rdfs:range xsd:string ;
+    rdfs:label "handles temporal dynamics" ;
+    rdfs:comment "Description of how temporal dynamics are handled (e.g., 'mid-century projections', 'late-century projections', 'discount rates')." .
+
+# Connect UnderwritingFramework to NbSProduct
+biofineu:usesUnderwritingFramework a owl:ObjectProperty ;
+    rdfs:domain biofineu:NbSProduct ;
+    rdfs:range biofineu:UnderwritingFramework ;
+    rdfs:label "uses underwriting framework" ;
+    rdfs:comment "The underwriting framework used to assess this NbS product." .
+
+
+
+# Additional properties for UnderwritingFramework decision criteria
+biofineu:hasDecisionThreshold a owl:DatatypeProperty ;
+    rdfs:domain biofineu:UnderwritingFramework ;
+    rdfs:range xsd:float ;
+    rdfs:label "has decision threshold" ;
+    rdfs:comment "Maximum acceptable risk score threshold for investment decisions." .
+
+biofineu:hasValidationMethod a owl:DatatypeProperty ;
+    rdfs:domain biofineu:UnderwritingFramework ;
+    rdfs:range xsd:string ;
+    rdfs:label "has validation method" ;
+    rdfs:comment "Method used to validate or calibrate the underwriting framework." .
+
+biofineu:hasCalibrationDate a owl:DatatypeProperty ;
+    rdfs:domain biofineu:UnderwritingFramework ;
+    rdfs:range xsd:dateTime ;
+    rdfs:label "has calibration date" ;
+    rdfs:comment "When this underwriting framework was last calibrated or validated." .
+
+# Property for risk categories/classes
+biofineu:definesRiskCategories a owl:DatatypeProperty ;
+    rdfs:domain biofineu:UnderwritingFramework ;
+    rdfs:range xsd:string ;
+    rdfs:label "defines risk categories" ;
+    rdfs:comment "JSON string defining risk categories (e.g., 'Very Low', 'Low', 'Moderate', 'High') and their score ranges." .
+
+
+
+# MonitoringReport Class Definition
+biofineu:MonitoringReport a owl:Class ;
+    rdfs:subClassOf [ a owl:Restriction ;
+          owl:onProperty biofineu:reportsOn ;
+          owl:someValuesFrom biofineu:NbSProduct
+        ],
+        [ a owl:Restriction ;
+          owl:onProperty biofineu:hasReportingDate ;
+          owl:someValuesFrom xsd:dateTime
+        ] ;
+    rdfs:label "Monitoring Report" ;
+    rdfs:comment "Report on the monitoring of an NbS product implementation and outcomes." .
+
+# ConsolidatedReport Class Definition
+biofineu:ConsolidatedReport a owl:Class ;
+    rdfs:subClassOf biofineu:MonitoringReport ;
+    rdfs:label "Consolidated Report" ;
+    rdfs:comment "Aggregated monitoring report combining multiple monitoring reports." .
+
+# MeasurementCriteria Class Definition
+biofineu:MeasurementCriteria a owl:Class ;
+    rdfs:label "Measurement Criteria" ;
+    rdfs:comment "Criteria and methods for measuring biodiversity outcomes and NbS effectiveness." .
+
+# MonitoringTarget Class Definition
+biofineu:MonitoringTarget a owl:Class ;
+    rdfs:subClassOf [ a owl:Restriction ;
+          owl:onProperty biofineu:hasTargetValue ;
+          owl:someValuesFrom xsd:float
+        ] ;
+    rdfs:label "Monitoring Target" ;
+    rdfs:comment "Target value or goal for monitoring biodiversity indicators." .
+
+# Properties for monitoring
+biofineu:reportsOn a owl:ObjectProperty ;
+    rdfs:domain biofineu:MonitoringReport ;
+    rdfs:range biofineu:NbSProduct ;
+    rdfs:label "reports on" ;
+    rdfs:comment "Indicates which NbS product this report is about." .
+
+biofineu:hasReportingDate a owl:DatatypeProperty ;
+    rdfs:domain biofineu:MonitoringReport ;
+    rdfs:range xsd:dateTime ;
+    rdfs:label "has reporting date" ;
+    rdfs:comment "Date when this monitoring report was generated." .
+
+biofineu:hasReportingFrequency a owl:DatatypeProperty ;
+    rdfs:domain biofineu:NbSProduct ;
+    rdfs:range xsd:string ;
+    rdfs:label "has reporting frequency" ;
+    rdfs:comment "How often monitoring reports should be generated (e.g., 'quarterly', 'annually')." .
+
+biofineu:hasMeasurementCriteria a owl:ObjectProperty ;
+    rdfs:domain biofineu:MonitoringTarget ;
+    rdfs:range biofineu:MeasurementCriteria ;
+    rdfs:label "has measurement criteria" ;
+    rdfs:comment "Criteria used to measure progress toward this target." .
+
+biofineu:hasTargetValue a owl:DatatypeProperty ;
+    rdfs:domain biofineu:MonitoringTarget ;
+    rdfs:range xsd:float ;
+    rdfs:label "has target value" ;
+    rdfs:comment "Numerical target value to be achieved." .
+
+# Create our own BiodiversityIndicator class linked to thesaurus
+biofineu:BiodiversityIndicator a owl:Class ;
+    skos:exactMatch loterre: ;
+    rdfs:label "Biodiversity Indicator" ;
+    rdfs:comment "Indicator for measuring biodiversity, linked to existing thesaurus concept." .
+
+# Update the property to use our class
+biofineu:monitorsBiodiversityIndicator a owl:ObjectProperty ;
+    rdfs:domain biofineu:MonitoringTarget ;
+    rdfs:range biofineu:BiodiversityIndicator ;
+    rdfs:label "monitors biodiversity indicator" ;
+    rdfs:comment "Biodiversity indicator being monitored." .
+
+# Connect NbSProduct to monitoring
+biofineu:hasMonitoringTarget a owl:ObjectProperty ;
+    rdfs:domain biofineu:NbSProduct ;
+    rdfs:range biofineu:MonitoringTarget ;
+    rdfs:label "has monitoring target" ;
+    rdfs:comment "Monitoring targets associated with this NbS product." .
+
+biofineu:producesMonitoringReport a owl:ObjectProperty ;
+    rdfs:domain biofineu:NbSProduct ;
+    rdfs:range biofineu:MonitoringReport ;
+    rdfs:label "produces monitoring report" ;
+    rdfs:comment "Monitoring reports produced for this NbS product." .
+
+
+
+# NUTSRegion Class Definition
+biofineu:NUTSRegion a owl:Class ;
+    rdfs:subClassOf geo:Feature ;
+    rdfs:label "NUTS Region" ;
+    rdfs:comment "Nomenclature of Territorial Units for Statistics region (European statistical regions)." .
+
+# NUTS Level subclasses
+biofineu:NUTS1Region a owl:Class ;
+    rdfs:subClassOf biofineu:NUTSRegion ;
+    rdfs:label "NUTS-1 Region" ;
+    rdfs:comment "Major socio-economic regions (country groups or large regions)." .
+
+biofineu:NUTS2Region a owl:Class ;
+    rdfs:subClassOf biofineu:NUTSRegion ;
+    rdfs:label "NUTS-2 Region" ;
+    rdfs:comment "Basic regions for regional policy applications." .
+
+biofineu:NUTS3Region a owl:Class ;
+    rdfs:subClassOf biofineu:NUTSRegion ;
+    rdfs:label "NUTS-3 Region" ;
+    rdfs:comment "Small regions for specific diagnoses." .
+
+# Properties for regions
+biofineu:hasNUTSCode a owl:DatatypeProperty ;
+    rdfs:domain biofineu:NUTSRegion ;
+    rdfs:range xsd:string ;
+    rdfs:label "has NUTS code" ;
+    rdfs:comment "Official NUTS region code (e.g., 'UKI', 'ES61')." .
+
+biofineu:hasNUTSLevel a owl:DatatypeProperty ;
+    rdfs:domain biofineu:NUTSRegion ;
+    rdfs:range xsd:integer ;
+    rdfs:label "has NUTS level" ;
+    rdfs:comment "NUTS classification level (1, 2, or 3)." .
+
+# Connect regions to other entities
+biofineu:locatedInNUTSRegion a owl:ObjectProperty ;
+    rdfs:domain biofineu:NbS ;
+    rdfs:range biofineu:NUTSRegion ;
+    rdfs:label "located in NUTS region" ;
+    rdfs:comment "Indicates which NUTS region this NbS is located in." .
+
+biofineu:coversNUTSRegion a owl:ObjectProperty ;
+    rdfs:domain biofineu:RiskScore ;
+    rdfs:range biofineu:NUTSRegion ;
+    rdfs:label "covers NUTS region" ;
+    rdfs:comment "Indicates which NUTS region this risk score covers." .
+
+# Alternative: Region can be either NUTS region or custom geometry
+biofineu:Region a owl:Class ;
+    rdfs:label "Region" ;
+    rdfs:comment "Geographical region, either a NUTS region or custom geometry." ;
+    owl:equivalentClass [ owl:unionOf (biofineu:NUTSRegion geo:Geometry) ] .
+
+# Property to get region geometry
+biofineu:hasGeometry a owl:ObjectProperty ;
+    rdfs:domain biofineu:Region ;
+    rdfs:range geo:Geometry ;
+    rdfs:label "has geometry" ;
+    rdfs:comment "Geometrical representation of the region (WKT polygon)." .
