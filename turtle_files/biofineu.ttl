@@ -5,16 +5,16 @@
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix fibo-fbc: <https://spec.edmcouncil.org/fibo/ontology/FBC/DebtAndEquities/Debt/> .
 @prefix fibo-fnd-agr: <https://spec.edmcouncil.org/fibo/ontology/FND/Agreements/Contracts/> .
-@prefix fibo-fnd-pty: <https://spec.edmcouncil.org/fibo/ontology/FND/Parties/Parties/> .
 @prefix fibo-fnd-utl-alx: <https://spec.edmcouncil.org/fibo/ontology/FND/Utilities/Analytics/> .
-@prefix fibo-loan: <https://spec.edmcouncil.org/fibo/ontology/LOAN/LoansSpecific/GreenLoans/> .
+@prefix fibo-green-loan: <https://spec.edmcouncil.org/fibo/ontology/LOAN/LoansSpecific/GreenLoans/> .
+@prefix fibo-loan: <https://spec.edmcouncil.org/fibo/ontology/LOAN/LoansSpecific/LoanProducts/> .
+@prefix sdgio: <http://purl.unep.org/sdg/> .
+@prefix commons-pty: <https://www.omg.org/spec/Commons/PartiesAndSituations/> .
+@prefix commons-docs: <https://www.omg.org/spec/Commons/Documents/> .
 @prefix fibo-sec: <https://spec.edmcouncil.org/fibo/ontology/SEC/Debt/Bonds/> .
 @prefix gemet: <http://www.eionet.europa.eu/gemet/concept/> .
 @prefix geo: <http://www.opengis.net/ont/geosparql#> .
-@prefix gfvo: <http://www.biointerchange.org/gfvo#> .
-@prefix lcc-cr: <https://www.omg.org/spec/LCC/Countries/CountryRepresentation/> .
 @prefix loterre: <http://data.loterre.fr/ark:/67375/BLH-FHNG3BCR-H> .
-@prefix sdgio: <http://purl.unep.org/sdg/> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix time: <http://www.w3.org/2006/time#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
@@ -105,6 +105,10 @@ biofineu:NbSProduct a owl:Class ;
         [ a owl:Restriction ;
           owl:onProperty biofineu:hasPurpose ;
           owl:someValuesFrom fibo-loan:LoanPurpose
+        ],
+        [ a owl:Restriction ;
+            owl:onProperty biofineu:hasCertificate ;
+            owl:someValuesFrom biofineu:NBSCertificate
         ] ;
     rdfs:label "NBS Product" ;
     rdfs:comment "A financial product associated with a Nature-based Solution, involving various stakeholders and roles." .
@@ -129,7 +133,7 @@ biofineu:hasPlannedActivity a owl:ObjectProperty ;
 
 # Role class and subclasses
 biofineu:Role a owl:Class ;
-    rdfs:subClassOf fibo-fnd-pty:Role ;
+    rdfs:subClassOf commons-pty:PartyRole ;
     rdfs:label "Role" ;
     rdfs:comment "A role that a party can have in an NbS product." .
 
@@ -170,7 +174,7 @@ biofineu:LocalGovernmentRole a owl:Class ;
     rdfs:comment "Role of local government/municipality in an NbS product." .
 
 biofineu:hasRole a owl:ObjectProperty ;
-    rdfs:domain fibo-fnd-pty:Party ;
+    rdfs:domain commons-pty:Party ;
     rdfs:range biofineu:Role ;
     rdfs:label "has role" ;
     rdfs:comment "Indicates that a party has a specific role." .
@@ -186,14 +190,14 @@ biofineu:involvesRole a owl:ObjectProperty ;
 biofineu:hasManager a owl:ObjectProperty ;
     rdfs:subPropertyOf biofineu:involvesRole ;
     rdfs:domain biofineu:NbSProduct ;
-    rdfs:range fibo-fnd-pty:Party ;
+    rdfs:range commons-pty:Party ;
     rdfs:label "has manager" ;
     rdfs:comment "Organization or individual that manages the NbS product." .
 
 biofineu:hasFundingSource a owl:ObjectProperty ;
     rdfs:subPropertyOf biofineu:involvesRole ;
     rdfs:domain biofineu:NbSProduct ;
-    rdfs:range fibo-fnd-pty:Party ;
+    rdfs:range commons-pty:Party ;
     rdfs:label "has funding source" ;
     rdfs:comment "Funder or investor providing capital for the NbS product." ;
     rdfs:subPropertyOf fibo-sec:hasFundingSource .
@@ -201,28 +205,28 @@ biofineu:hasFundingSource a owl:ObjectProperty ;
 biofineu:hasOperator a owl:ObjectProperty ;
     rdfs:subPropertyOf biofineu:involvesRole ;
     rdfs:domain biofineu:NbSProduct ;
-    rdfs:range fibo-fnd-pty:Party ;
+    rdfs:range commons-pty:Party ;
     rdfs:label "has operator" ;
     rdfs:comment "Land manager or operator responsible for implementing the NbS." .
 
 biofineu:hasAuditor a owl:ObjectProperty ;
     rdfs:subPropertyOf biofineu:involvesRole ;
     rdfs:domain biofineu:NbSProduct ;
-    rdfs:range fibo-fnd-pty:Party ;
+    rdfs:range commons-pty:Party ;
     rdfs:label "has auditor" ;
     rdfs:comment "Organization or individual auditing the NbS product." .
 
 biofineu:hasCertifier a owl:ObjectProperty ;
     rdfs:subPropertyOf biofineu:involvesRole ;
     rdfs:domain biofineu:NbSProduct ;
-    rdfs:range fibo-fnd-pty:Party ;
+    rdfs:range commons-pty:Party ;
     rdfs:label "has certifier" ;
     rdfs:comment "Organization or individual certifying the NbS product." .
 
 biofineu:hasLandOwner a owl:ObjectProperty ;
     rdfs:subPropertyOf biofineu:involvesRole ;
     rdfs:domain biofineu:NbSProduct ;
-    rdfs:range fibo-fnd-pty:Party ;
+    rdfs:range commons-pty:Party ;
     rdfs:label "has land owner" ;
     rdfs:comment "Owner of the land where the NbS is implemented." .
 
@@ -236,11 +240,44 @@ biofineu:hasBorrower a owl:ObjectProperty ;
 :hasManagerRoleEquivalent a owl:ObjectProperty ;
     owl:propertyChainAxiom (biofineu:hasManager [ owl:inverseOf biofineu:hasRole ] ) .
 
-biofineu:NbSProduct rdfs:subClassOf
-    [ a owl:Restriction ;
-      owl:onProperty biofineu:hasFundingSource ;
-      owl:minCardinality 1
-    ] .
+
+# NbSCertificate Class (reusing existing term)
+biofineu:NbSCertificate a owl:Class ;
+    owl:equivalentClass commons-docs:Certificate ;
+    rdfs:label "NBS Certificate" ;
+    rdfs:comment "Certificate issued for an NbS product." .
+
+# Properties for NbSCertificate
+biofineu:hasCertificate a owl:ObjectProperty ;
+    rdfs:domain biofineu:NbSProduct ;
+    rdfs:range biofineu:NbSCertificate ;
+    rdfs:label "has certificate" ;
+    rdfs:comment "Certificate associated with this NbS product." .
+
+biofineu:issuedBy a owl:ObjectProperty ;
+    rdfs:domain biofineu:NbSCertificate ;
+    rdfs:range commons-pty:Party ;
+    rdfs:label "issued by" ;
+    rdfs:comment "Party that issued this certificate." ;
+    owl:equivalentProperty biofineu:hasCertifier .
+
+biofineu:hasStartDate a owl:DatatypeProperty ;
+    rdfs:domain biofineu:NbSCertificate ;
+    rdfs:range xsd:date ;
+    rdfs:label "has start date" ;
+    rdfs:comment "Date when the certificate becomes valid." .
+
+biofineu:hasEndDate a owl:DatatypeProperty ;
+    rdfs:domain biofineu:NbSCertificate ;
+    rdfs:range xsd:date ;
+    rdfs:label "has end date" ;
+    rdfs:comment "Date when the certificate expires." .
+
+biofineu:hasCertificateNumber a owl:DatatypeProperty ;
+    rdfs:domain biofineu:NbSCertificate ;
+    rdfs:range xsd:string ;
+    rdfs:label "has certificate number" ;
+    rdfs:comment "Unique identifier/number for the certificate." .
 
 
 # NaturePositiveActivity Class Definition - Simple and extensible
@@ -255,15 +292,15 @@ biofineu:NaturePositiveActivity a owl:Class ;
 # Simple placeholder classes for future refinement
 biofineu:BiodiversityParameter a owl:Class ;
     rdfs:label "Biodiversity Parameter" ;
-    rdfs:comment "Placeholder for specific biodiversity parameters (e.g., species groups, habitat types). Can be refined later." .
+    rdfs:comment "Placeholder for specific biodiversity parameters (e.g., species groups, habitat types)." .
 
 biofineu:EcosystemService a owl:Class ;
     rdfs:label "Ecosystem Service" ;
-    rdfs:comment "Placeholder for ENCORE ecosystem services classification. Can be refined with hierarchy later." .
+    rdfs:comment "Placeholder for ENCORE ecosystem services classification." .
 
 biofineu:EvaluationCriteria a owl:Class ;
     rdfs:label "Evaluation Criteria" ;
-    rdfs:comment "Placeholder for evaluation methods and criteria. Can be refined later." .
+    rdfs:comment "Placeholder for evaluation methods and criteria. " .
 
 biofineu:focusesOnRelevantSpecies a owl:ObjectProperty ;
     rdfs:domain biofineu:NaturePositiveActivity ;
@@ -326,9 +363,8 @@ biofineu:hasRelevantSpeciesSummary a owl:DatatypeProperty ;
 
 # RISK SCORE FRAMEWORK
 
-# RiskScore Class Definition - reusing existing gfvo:Score term
+# RiskScore Class Definition
 biofineu:RiskScore a owl:Class ;
-    owl:equivalentClass gfvo:Score ;
     rdfs:subClassOf [ a owl:Restriction ;
           owl:onProperty biofineu:hasValidityPeriod ;
           owl:someValuesFrom time:TemporalDuration
@@ -385,6 +421,10 @@ biofineu:RiskComponent a owl:Class ;
           owl:someValuesFrom xsd:float
         ],
         [ a owl:Restriction ;
+          owl:onProperty biofineu:measuresRisk ;
+          owl:someValuesFrom sdgio:Risk
+        ],
+        [ a owl:Restriction ;
           owl:onProperty biofineu:usesDataSource ;
           owl:minCardinality 1
         ] ;
@@ -419,6 +459,16 @@ biofineu:hasComponentValue a owl:DatatypeProperty ;
     rdfs:range xsd:float ;
     rdfs:label "has component value" ;
     rdfs:comment "The numerical value of this risk component." .
+
+sdgio:00000020 rdfs:label "Risk" ;
+    rdfs:comment "A disposition of a bearer to realise one or more of its vulnerabilities when participating in a process which exposes the bearer to a hazard or combination of hazards."@en .
+
+# Property connecting RiskComponent to Risk
+biofineu:measuresRisk a owl:ObjectProperty ;
+    rdfs:domain biofineu:RiskComponent ;
+    rdfs:range sdgio:00000020 ;
+    rdfs:label "measures risk" ;
+    rdfs:comment "Indicates that this component measures a specific type of risk." .
 
 biofineu:usesDataSource a owl:ObjectProperty ;
     rdfs:domain biofineu:RiskComponent ;
