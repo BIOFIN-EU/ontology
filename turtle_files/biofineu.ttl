@@ -12,6 +12,11 @@
 @prefix commons-pty: <https://www.omg.org/spec/Commons/PartiesAndSituations/> .
 @prefix commons-docs: <https://www.omg.org/spec/Commons/Documents/> .
 @prefix fibo-sec: <https://spec.edmcouncil.org/fibo/ontology/SEC/Debt/Bonds/> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+
+@prefix nuts: <http://data.europa.eu/nuts/> .
+@prefix agrovoc: <http://aims.fao.org/aos/agrovoc/> .
 @prefix gemet: <http://www.eionet.europa.eu/gemet/concept/> .
 @prefix geo: <http://www.opengis.net/ont/geosparql#> .
 @prefix loterre: <http://data.loterre.fr/ark:/67375/BLH-FHNG3BCR-H> .
@@ -39,13 +44,14 @@
 
 biofineu:NbS a owl:Class ;
     owl:equivalentClass gemet:15379 ;
+    owl:equivalentClass agrovoc:c_7d38a ;  # AGROVOC: nature-based solutions
     rdfs:subClassOf cwr:Ecosystem,
         [ a owl:Restriction ;
           owl:onProperty biofineu:containsNbSProduct ;
           owl:cardinality 1
         ],
         [ a owl:Restriction ;
-          owl:onProperty biofineu:hasGeolocation ;
+          owl:onProperty geo:hasGeometry ;
           owl:someValuesFrom geo:Geometry
         ],
         [ a owl:Restriction ;
@@ -61,12 +67,6 @@ biofineu:containsNbSProduct a owl:ObjectProperty ;
     rdfs:range biofineu:NbSProduct ;
     rdfs:label "contains NBS product" ;
     rdfs:comment "Links an NbS to its single associated financial product." .
-
-biofineu:hasGeolocation a owl:ObjectProperty ;
-    rdfs:domain biofineu:NbS ;
-    rdfs:range geo:Geometry ;
-    rdfs:label "has geolocation" ;
-    rdfs:comment "The geographical polygon where the NbS is implemented." .
 
 biofineu:hasLandCoverClassification a owl:ObjectProperty ;
     rdfs:domain biofineu:NbS ;
@@ -90,6 +90,7 @@ biofineu:hasRelevantSpecies a owl:ObjectProperty ;
 
 
 biofineu:NbSProduct a owl:Class ;
+    rdfs:subClassOf fibo-green-loan:GreenLoan;
     rdfs:subClassOf [ a owl:Restriction ;
           owl:onProperty biofineu:isContainedInNbS ;
           owl:cardinality 1
@@ -123,6 +124,7 @@ biofineu:hasPurpose a owl:ObjectProperty ;
     rdfs:range fibo-loan:LoanPurpose ;
     rdfs:label "has purpose" ;
     rdfs:comment "The intended use of funds for this NbS product." .
+
 
 # Property connecting LoanPurpose to NaturePositiveActivity
 biofineu:hasPlannedActivity a owl:ObjectProperty ;
@@ -279,28 +281,38 @@ biofineu:hasCertificateNumber a owl:DatatypeProperty ;
     rdfs:label "has certificate number" ;
     rdfs:comment "Unique identifier/number for the certificate." .
 
-
-# NaturePositiveActivity Class Definition - Simple and extensible
 biofineu:NaturePositiveActivity a owl:Class ;
-    rdfs:subClassOf [ a owl:Restriction ;
-          owl:onProperty biofineu:hasEvaluationMethod ;
-          owl:minCardinality 1
-        ] ;
+    rdfs:subClassOf prov:Activity,
+                    [ a owl:Restriction ;
+                      owl:onProperty biofineu:hasEvaluationMethod ;
+                      owl:minCardinality 1
+                    ] ;
+    skos:closeMatch agrovoc:c_33955 ;  # biodiversity conservation
     rdfs:label "Nature Positive Activity" ;
     rdfs:comment "A planned activity that contributes to biodiversity and ecosystem restoration, extended from EU taxonomy." .
 
+
 # Simple placeholder classes for future refinement
+# BiodiversityParameter - align with AGROVOC biodiversity and SSN
 biofineu:BiodiversityParameter a owl:Class ;
+    rdfs:subClassOf ssn:Property ;
+    skos:closeMatch agrovoc:c_33949 ;  # biodiversity (not exact equivalent, just related)
     rdfs:label "Biodiversity Parameter" ;
-    rdfs:comment "Placeholder for specific biodiversity parameters (e.g., species groups, habitat types)." .
+    rdfs:comment "Specific biodiversity parameters (e.g., species groups, habitat types)." .
 
+# EcosystemService - correct AGROVOC match
 biofineu:EcosystemService a owl:Class ;
+    owl:equivalentClass agrovoc:c_1348040570280 ;
+    rdfs:subClassOf ssn:Property ;
     rdfs:label "Ecosystem Service" ;
-    rdfs:comment "Placeholder for ENCORE ecosystem services classification." .
+    rdfs:comment "Services provided by ecosystems (ENCORE classification)." .
+# Add simple link to ENCORE website (not ontology, just reference)
+biofineu:EcosystemService rdfs:seeAlso <https://www.encorenature.org/en> .
 
+#EvaluationCriteria - keep as is for now
 biofineu:EvaluationCriteria a owl:Class ;
     rdfs:label "Evaluation Criteria" ;
-    rdfs:comment "Placeholder for evaluation methods and criteria. " .
+    rdfs:comment "Criteria and methods for evaluating activities." .
 
 biofineu:focusesOnRelevantSpecies a owl:ObjectProperty ;
     rdfs:domain biofineu:NaturePositiveActivity ;
@@ -412,7 +424,7 @@ biofineu:hasRasterData a owl:DatatypeProperty ;
     rdfs:label "has raster data" ;
     rdfs:comment "JSON string representing raster data with array (numpy array representation), dimensions, cell size, and metadata." .
 
-
+sdgio:00000020 skos:closeMatch agrovoc:c_6612 .
 
 # RiskComponent Class Definition
 biofineu:RiskComponent a owl:Class ;
@@ -422,7 +434,7 @@ biofineu:RiskComponent a owl:Class ;
         ],
         [ a owl:Restriction ;
           owl:onProperty biofineu:measuresRisk ;
-          owl:someValuesFrom sdgio:Risk
+          owl:someValuesFrom sdgio:00000020
         ],
         [ a owl:Restriction ;
           owl:onProperty biofineu:usesDataSource ;
@@ -728,64 +740,22 @@ biofineu:producesMonitoringReport a owl:ObjectProperty ;
 
 
 
-# NUTSRegion Class Definition
-biofineu:NUTSRegion a owl:Class ;
-    rdfs:subClassOf geo:Feature ;
-    rdfs:label "NUTS Region" ;
-    rdfs:comment "Nomenclature of Territorial Units for Statistics region (European statistical regions)." .
-
-# NUTS Level subclasses
-biofineu:NUTS1Region a owl:Class ;
-    rdfs:subClassOf biofineu:NUTSRegion ;
-    rdfs:label "NUTS-1 Region" ;
-    rdfs:comment "Major socio-economic regions (country groups or large regions)." .
-
-biofineu:NUTS2Region a owl:Class ;
-    rdfs:subClassOf biofineu:NUTSRegion ;
-    rdfs:label "NUTS-2 Region" ;
-    rdfs:comment "Basic regions for regional policy applications." .
-
-biofineu:NUTS3Region a owl:Class ;
-    rdfs:subClassOf biofineu:NUTSRegion ;
-    rdfs:label "NUTS-3 Region" ;
-    rdfs:comment "Small regions for specific diagnoses." .
-
-# Properties for regions
-biofineu:hasNUTSCode a owl:DatatypeProperty ;
-    rdfs:domain biofineu:NUTSRegion ;
-    rdfs:range xsd:string ;
-    rdfs:label "has NUTS code" ;
-    rdfs:comment "Official NUTS region code (e.g., 'UKI', 'ES61')." .
-
-biofineu:hasNUTSLevel a owl:DatatypeProperty ;
-    rdfs:domain biofineu:NUTSRegion ;
-    rdfs:range xsd:integer ;
-    rdfs:label "has NUTS level" ;
-    rdfs:comment "NUTS classification level (1, 2, or 3)." .
-
 # Connect regions to other entities
 biofineu:locatedInNUTSRegion a owl:ObjectProperty ;
     rdfs:domain biofineu:NbS ;
-    rdfs:range biofineu:NUTSRegion ;
+    # rdfs:range biofineu:NUTSRegion ;
+    rdfs:range skos:Concept ;
     rdfs:label "located in NUTS region" ;
     rdfs:comment "Indicates which NUTS region this NbS is located in." .
 
 biofineu:coversNUTSRegion a owl:ObjectProperty ;
     rdfs:domain biofineu:RiskScore ;
-    rdfs:range biofineu:NUTSRegion ;
+    rdfs:range skos:Concept ;
     rdfs:label "covers NUTS region" ;
     rdfs:comment "Indicates which NUTS region this risk score covers." .
 
-
-# Alternative: Region can be either NUTS region or custom geometry
+# Region is either a SKOS Concept (NUTS region) or a Geometry
 biofineu:Region a owl:Class ;
     rdfs:label "Region" ;
-    rdfs:comment "Geographical region, either a NUTS region or custom geometry." ;
-    owl:equivalentClass [ owl:unionOf (biofineu:NUTSRegion geo:Geometry) ] .
-
-# Property to get region geometry
-biofineu:hasGeometry a owl:ObjectProperty ;
-    rdfs:domain biofineu:Region ;
-    rdfs:range geo:Geometry ;
-    rdfs:label "has geometry" ;
-    rdfs:comment "Geometrical representation of the region (WKT polygon)." .
+    rdfs:comment "Geographical region, either a NUTS region (SKOS concept) or custom geometry." ;
+    owl:equivalentClass [ owl:unionOf (skos:Concept geo:Geometry) ] .
