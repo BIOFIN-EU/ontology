@@ -1,4 +1,4 @@
-@prefix : <https://w3id.org/ocsm/> .
+@prefix : <https://w3id.org/biofineu/> .
 @prefix biofineu: <https://w3id.org/biofineu/> .
 @prefix corine: <http://www.w3.org/2015/03/corine#> .
 @prefix cwr: <http://www.fao.org/aims/aos/cwr.owl#> .
@@ -18,6 +18,8 @@
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix time: <http://www.w3.org/2006/time#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+@prefix bof: <http://www.owl-ontologies.com/BiodiversityOntologyFull.owl#> .
 
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
@@ -84,7 +86,7 @@ biofineu:hasRiskProfile a owl:ObjectProperty ;
 
 biofineu:hasRelevantSpecies a owl:ObjectProperty ;
     rdfs:domain biofineu:NbS ;
-    rdfs:range bio:Organism ;
+    rdfs:range bof:Species ;
     rdfs:label "has relevant species" ;
     rdfs:comment "Species relevant to the NbS location and its biodiversity goals." .
 
@@ -296,7 +298,7 @@ biofineu:hasEvaluationMethod a owl:ObjectProperty ;
 biofineu:hasBiodiversityFocus a owl:ObjectProperty ;
     owl:propertyChainAxiom (biofineu:hasPlannedActivity biofineu:focusesOnRelevantSpecies) ;
     rdfs:domain fibo-loan:LoanPurpose ;
-    rdfs:range bio:Organism ;
+    rdfs:range bof:Species ;
     rdfs:label "has biodiversity focus" ;
     rdfs:comment "The species that are the focus of this loan purpose (via planned activities)." .
 
@@ -321,8 +323,9 @@ biofineu:hasRelevantSpeciesSummary a owl:DatatypeProperty ;
     rdfs:label "has relevant species summary" ;
     rdfs:comment "Text summary of the relevant species focus for this loan purpose." .
 
-# RISK SCORE FRAMEWORK
 
+
+# RISK SCORE FRAMEWORK
 
 # RiskScore Class Definition - reusing existing gfvo:Score term
 biofineu:RiskScore a owl:Class ;
@@ -404,6 +407,7 @@ biofineu:ClimateRisk a owl:Class ;
     rdfs:subClassOf biofineu:RiskComponent ;
     rdfs:label "Climate Risk" ;
     rdfs:comment "Risk component based on climate features (bio variables BIO1-BIO19) and climate change models." .
+
 # RiskComponent Class Definition
 biofineu:RiskComponent a owl:Class ;
     rdfs:subClassOf [ a owl:Restriction ;
@@ -492,7 +496,7 @@ biofineu:hasModelVersion a owl:DatatypeProperty ;
 
 biofineu:forSpecies a owl:ObjectProperty ;
     rdfs:domain biofineu:SpeciesSuitabilityRisk ;
-    rdfs:range bio:Organism ;
+    rdfs:range bof:Species ;
     rdfs:label "for species" ;
     rdfs:comment "The species this suitability risk applies to." .
 
