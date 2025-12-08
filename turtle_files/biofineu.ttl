@@ -1,3 +1,4 @@
+@prefix : <https://w3id.org/ocsm/> .
 @prefix biofineu: <https://w3id.org/biofineu/> .
 @prefix corine: <http://www.w3.org/2015/03/corine#> .
 @prefix cwr: <http://www.fao.org/aims/aos/cwr.owl#> .
@@ -17,6 +18,26 @@
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix time: <http://www.w3.org/2006/time#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+@base <https://w3id.org/biofineu/> .
+
+
+<https://w3id.org/biofineu/> a owl:Ontology ;
+    dcterms:title "BIOFIN-EU Biodiversity Finance Ontology"@en ;
+    dcterms:description "An ontology to facilitate finance investments in biodiversity and nature-based solutions, including an underwriting framework that uses risk scores based on species suitability, urbanization, and future climate change models."@en ;
+    dcterms:creator "BIOFIN-EU Project Consortium" ;
+    owl:versionInfo "0.1" ;
+    owl:versionIRI <https://w3id.org/biofineu/0.1/> ;
+    rdfs:label "BIOFIN-EU Ontology"@en ;
+    rdfs:comment "An ontology help facilitate biodiversity finance and nature-based solutions investment."@en ;
+    dcterms:created "2024-01-01"^^xsd:date ;
+    dcterms:modified "2024-01-01"^^xsd:date .
+
+
 
 biofineu:NbS a owl:Class ;
     owl:equivalentClass gemet:15379 ;
