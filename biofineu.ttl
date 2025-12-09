@@ -16,6 +16,7 @@
 @prefix prov: <http://www.w3.org/ns/prov#> .
 
 @prefix nuts: <http://data.europa.eu/nuts/> .
+@prefix ssn:    <http://www.w3.org/ns/ssn/> .
 @prefix agrovoc: <http://aims.fao.org/aos/agrovoc/> .
 @prefix gemet: <http://www.eionet.europa.eu/gemet/concept/> .
 @prefix geo: <http://www.opengis.net/ont/geosparql#> .
@@ -27,7 +28,7 @@
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
-@base <https://w3id.org/biofineu/> .
+# @base <https://w3id.org/biofineu/> .
 
 
 <https://w3id.org/biofineu/> a owl:Ontology ;
