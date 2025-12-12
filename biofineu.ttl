@@ -1,7 +1,6 @@
 @prefix : <https://w3id.org/biofineu/> .
 @prefix biofineu: <https://w3id.org/biofineu/> .
 @prefix corine: <http://www.w3.org/2015/03/corine#> .
-@prefix cwr: <http://www.fao.org/aims/aos/cwr.owl#> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix fibo-fbc: <https://spec.edmcouncil.org/fibo/ontology/FBC/DebtAndEquities/Debt/> .
 @prefix fibo-fnd-agr: <https://spec.edmcouncil.org/fibo/ontology/FND/Agreements/Contracts/> .
@@ -15,16 +14,18 @@
 @prefix foaf: <http://xmlns.com/foaf/0.1/> .
 @prefix prov: <http://www.w3.org/ns/prov#> .
 
+@prefix envo: <http://purl.obolibrary.org/obo/ENVO_> .
 @prefix nuts: <http://data.europa.eu/nuts/> .
 @prefix ssn:    <http://www.w3.org/ns/ssn/> .
 @prefix agrovoc: <http://aims.fao.org/aos/agrovoc/> .
 @prefix gemet: <http://www.eionet.europa.eu/gemet/concept/> .
 @prefix geo: <http://www.opengis.net/ont/geosparql#> .
-@prefix loterre: <http://data.loterre.fr/ark:/67375/BLH-FHNG3BCR-H> .
+@prefix blh: <http://data.loterre.fr/ark:/67375/BLH-> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix time: <http://www.w3.org/2006/time#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
-@prefix bof: <http://www.owl-ontologies.com/BiodiversityOntologyFull.owl#> .
+@prefix ncbitaxon: <http://purl.obolibrary.org/obo/NCBITaxon_> .
+@prefix ncit: <http://purl.obolibrary.org/obo/NCIT_> .
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
@@ -44,9 +45,9 @@
 
 
 biofineu:NbS a owl:Class ;
-    owl:equivalentClass gemet:15379 ;
+    owl:equivalentClass gemet:15379 ; # NbS in GEMET
     owl:equivalentClass agrovoc:c_7d38a ;  # AGROVOC: nature-based solutions
-    rdfs:subClassOf cwr:Ecosystem,
+    rdfs:subClassOf envo:01001170, #active ecosystem management process
         [ a owl:Restriction ;
           owl:onProperty biofineu:containsNbSProduct ;
           owl:cardinality 1
@@ -83,10 +84,12 @@ biofineu:hasRiskProfile a owl:ObjectProperty ;
 
 biofineu:hasRelevantSpecies a owl:ObjectProperty ;
     rdfs:domain biofineu:NbS ;
-    rdfs:range bof:Species ;
+    rdfs:range ncbitaxon:species ;
     rdfs:label "has relevant species" ;
     rdfs:comment "Species relevant to the NbS location and its biodiversity goals." .
 
+# maybe add some reference to Ecosystem from ENVO_01001110
+# add some ref to species code? http://purl.obolibrary.org/obo/NCIT_C93672
 
 
 
@@ -305,6 +308,7 @@ biofineu:BiodiversityParameter a owl:Class ;
 biofineu:EcosystemService a owl:Class ;
     owl:equivalentClass agrovoc:c_1348040570280 ;
     rdfs:subClassOf ssn:Property ;
+    rdfs:subClassOf envo:ENVO_01001436 ;
     rdfs:label "Ecosystem Service" ;
     rdfs:comment "Services provided by ecosystems (ENCORE classification)." .
 # Add simple link to ENCORE website (not ontology, just reference)
@@ -346,7 +350,7 @@ biofineu:hasEvaluationMethod a owl:ObjectProperty ;
 biofineu:hasBiodiversityFocus a owl:ObjectProperty ;
     owl:propertyChainAxiom (biofineu:hasPlannedActivity biofineu:focusesOnRelevantSpecies) ;
     rdfs:domain fibo-loan:LoanPurpose ;
-    rdfs:range bof:Species ;
+    rdfs:range ncbitaxon:species ;
     rdfs:label "has biodiversity focus" ;
     rdfs:comment "The species that are the focus of this loan purpose (via planned activities)." .
 
@@ -531,7 +535,7 @@ biofineu:hasModelVersion a owl:DatatypeProperty ;
 
 biofineu:forSpecies a owl:ObjectProperty ;
     rdfs:domain biofineu:SpeciesSuitabilityRisk ;
-    rdfs:range bof:Species ;
+    rdfs:range ncbitaxon:species ;
     rdfs:label "for species" ;
     rdfs:comment "The species this suitability risk applies to." .
 
@@ -715,7 +719,7 @@ biofineu:hasTargetValue a owl:DatatypeProperty ;
 
 # Create our own BiodiversityIndicator class linked to thesaurus
 biofineu:BiodiversityIndicator a owl:Class ;
-    skos:exactMatch loterre: ;
+    skos:exactMatch blh:FHNG3BCR-H ;
     rdfs:label "Biodiversity Indicator" ;
     rdfs:comment "Indicator for measuring biodiversity, linked to existing thesaurus concept." .
 
@@ -755,6 +759,8 @@ biofineu:coversNUTSRegion a owl:ObjectProperty ;
     rdfs:label "covers NUTS region" ;
     rdfs:comment "Indicates which NUTS region this risk score covers." .
 
+# add reference to ENVO ecoregion http://purl.obolibrary.org/obo/ENVO_01000276
+# perhaps in the future the finer details will be on https://www.ebi.ac.uk/ols4/ontologies/gaz
 # Region is either a SKOS Concept (NUTS region) or a Geometry
 biofineu:Region a owl:Class ;
     rdfs:label "Region" ;
