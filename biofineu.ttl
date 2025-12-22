@@ -7,6 +7,7 @@
 @prefix fibo-fnd-utl-alx: <https://spec.edmcouncil.org/fibo/ontology/FND/Utilities/Analytics/> .
 @prefix fibo-green-loan: <https://spec.edmcouncil.org/fibo/ontology/LOAN/LoansSpecific/GreenLoans/> .
 @prefix fibo-loan: <https://spec.edmcouncil.org/fibo/ontology/LOAN/LoansSpecific/LoanProducts/> .
+@prefix fibo-fnd-gao-obj: <https://spec.edmcouncil.org/fibo/ontology/FND/GoalsAndObjectives/Objectives/> .
 @prefix sdgio: <http://purl.unep.org/sdg/> .
 @prefix commons-pty: <https://www.omg.org/spec/Commons/PartiesAndSituations/> .
 @prefix commons-docs: <https://www.omg.org/spec/Commons/Documents/> .
@@ -30,7 +31,6 @@
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 # @base <https://w3id.org/biofineu/> .
-
 
 <https://w3id.org/biofineu/> a owl:Ontology ;
     dcterms:title "BIOFIN-EU Biodiversity Finance Ontology"@en ;
@@ -94,22 +94,21 @@ biofineu:hasRelevantSpecies a owl:ObjectProperty ;
 
 
 biofineu:NbSProduct a owl:Class ;
-    rdfs:subClassOf fibo-green-loan:GreenLoan;
     rdfs:subClassOf [ a owl:Restriction ;
           owl:onProperty biofineu:isContainedInNbS ;
           owl:cardinality 1
         ],
         [ a owl:Restriction ;
-          owl:onProperty biofineu:hasBorrower ;
-          owl:someValuesFrom fibo-fbc:Borrower
+          owl:onProperty biofineu:hasBeneficiary ;
+          owl:someValuesFrom biofineu:BeneficiaryRole
         ],
         [ a owl:Restriction ;
           owl:onProperty biofineu:hasFundingSource ;
           owl:minCardinality 1
         ],
         [ a owl:Restriction ;
-          owl:onProperty biofineu:hasPurpose ;
-          owl:someValuesFrom fibo-loan:LoanPurpose
+          owl:onProperty biofineu:hasFinancingPurpose ;
+          owl:someValuesFrom fibo-fnd-gao-obj:Objective
         ],
         [ a owl:Restriction ;
             owl:onProperty biofineu:hasCertificate ;
@@ -118,24 +117,36 @@ biofineu:NbSProduct a owl:Class ;
     rdfs:label "NBS Product" ;
     rdfs:comment "A financial product associated with a Nature-based Solution, involving various stakeholders and roles." .
 
+biofineu:usesFinancialInstrument a owl:ObjectProperty ;
+rdfs:domain biofineu:NbSProduct ;
+rdfs:range [
+    a owl:Class ;
+    owl:unionOf (fibo-green-loan:GreenLoan
+                    fibo-loan:Loan
+                    # Add other financial instrument classes here later
+                )
+] ;
+rdfs:label "uses financial instrument" ;
+rdfs:comment "Links an NBS Product to the specific financial instrument used to fund it." .
+
 biofineu:isContainedInNbS a owl:ObjectProperty ;
     owl:inverseOf biofineu:containsNbSProduct ;
     rdfs:label "is contained in NBS" ;
     rdfs:comment "Links an NbSProduct to its single associated NbS." .
 
-biofineu:hasPurpose a owl:ObjectProperty ;
+biofineu:hasFinancingPurpose a owl:ObjectProperty ;
     rdfs:domain biofineu:NbSProduct ;
-    rdfs:range fibo-loan:LoanPurpose ;
+    rdfs:range fibo-fnd-gao-obj:Objective ;
     rdfs:label "has purpose" ;
     rdfs:comment "The intended use of funds for this NbS product." .
 
 
 # Property connecting LoanPurpose to NaturePositiveActivity
 biofineu:hasPlannedActivity a owl:ObjectProperty ;
-    rdfs:domain fibo-loan:LoanPurpose ;
+    rdfs:domain fibo-fnd-gao-obj:Objective ;
     rdfs:range biofineu:NaturePositiveActivity ;
     rdfs:label "has planned activity" ;
-    rdfs:comment "Links a loan purpose to planned nature-positive activities." .
+    rdfs:comment "Links a financing purpose to planned nature-positive activities." .
 
 # Role class and subclasses
 biofineu:Role a owl:Class ;
@@ -168,11 +179,11 @@ biofineu:CertifierRole a owl:Class ;
     rdfs:label "Certifier Role" ;
     rdfs:comment "Role of certifying an NbS product." .
 
-biofineu:BorrowerRole a owl:Class ;
+biofineu:BeneficiaryRole a owl:Class ;
     rdfs:subClassOf fibo-fbc:Borrower ;
     rdfs:subClassOf biofineu:Role ;
-    rdfs:label "Borrower Role" ;
-    rdfs:comment "Role of borrowing funds for an NbS product." .
+    rdfs:label "Beneficiary Role" ;
+    rdfs:comment "Role of benefiting from funds for an NbS product." .
 
 biofineu:LocalGovernmentRole a owl:Class ;
     rdfs:subClassOf biofineu:Role ;
@@ -236,11 +247,11 @@ biofineu:hasLandOwner a owl:ObjectProperty ;
     rdfs:label "has land owner" ;
     rdfs:comment "Owner of the land where the NbS is implemented." .
 
-biofineu:hasBorrower a owl:ObjectProperty ;
+biofineu:hasBeneficiary a owl:ObjectProperty ;
     rdfs:subPropertyOf biofineu:involvesRole ;
     rdfs:domain biofineu:NbSProduct ;
     rdfs:range fibo-fbc:Borrower ;
-    rdfs:label "has borrower" ;
+    rdfs:label "has beneficiary" ;
     rdfs:comment "Party receiving the loan/funding for the NbS product." .
 
 :hasManagerRoleEquivalent a owl:ObjectProperty ;
@@ -346,34 +357,34 @@ biofineu:hasEvaluationMethod a owl:ObjectProperty ;
 
 
 
-# Properties to connect LoanPurpose to biodiversity concepts through NPA
+# Properties to connect FinancingPurpose to biodiversity concepts through NPA
 biofineu:hasBiodiversityFocus a owl:ObjectProperty ;
     owl:propertyChainAxiom (biofineu:hasPlannedActivity biofineu:focusesOnRelevantSpecies) ;
-    rdfs:domain fibo-loan:LoanPurpose ;
+    rdfs:domain fibo-fnd-gao-obj:Objective ;
     rdfs:range ncbitaxon:species ;
     rdfs:label "has biodiversity focus" ;
-    rdfs:comment "The species that are the focus of this loan purpose (via planned activities)." .
+    rdfs:comment "The species that are the focus of this financing purpose (via planned activities)." .
 
 biofineu:targetsBiodiversityParameters a owl:ObjectProperty ;
     owl:propertyChainAxiom (biofineu:hasPlannedActivity biofineu:hasBiodiversityParameter) ;
-    rdfs:domain fibo-loan:LoanPurpose ;
+    rdfs:domain fibo-fnd-gao-obj:Objective ;
     rdfs:range biofineu:BiodiversityParameter ;
     rdfs:label "targets biodiversity parameters" ;
-    rdfs:comment "Biodiversity parameters targeted by this loan purpose (via planned activities)." .
+    rdfs:comment "Biodiversity parameters targeted by this financing purpose (via planned activities)." .
 
 biofineu:involvesEcosystemServices a owl:ObjectProperty ;
     owl:propertyChainAxiom (biofineu:hasPlannedActivity biofineu:usesEcosystemService) ;
-    rdfs:domain fibo-loan:LoanPurpose ;
+    rdfs:domain fibo-fnd-gao-obj:Objective ;
     rdfs:range biofineu:EcosystemService ;
     rdfs:label "involves ecosystem services" ;
-    rdfs:comment "Ecosystem services involved in this loan purpose (via planned activities)." .
+    rdfs:comment "Ecosystem services involved in this financing purpose (via planned activities)." .
 
-# Add a direct summary property from LoanPurpose to relevant species
+# Add a direct summary property from fibo-fnd-gao-obj:Objective to relevant species
 biofineu:hasRelevantSpeciesSummary a owl:DatatypeProperty ;
-    rdfs:domain fibo-loan:LoanPurpose ;
+    rdfs:domain fibo-fnd-gao-obj:Objective ;
     rdfs:range xsd:string ;
     rdfs:label "has relevant species summary" ;
-    rdfs:comment "Text summary of the relevant species focus for this loan purpose." .
+    rdfs:comment "Text summary of the relevant species focus for this Financing purpose." .
 
 
 
