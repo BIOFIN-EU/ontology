@@ -43,7 +43,8 @@ biofineu:
   dcterms:created "2024-01-01"^^xsd:date ;
   dcterms:creator "BIOFIN-EU Project Consortium" ;
   dcterms:description "An ontology to facilitate finance investments in biodiversity and nature-based solutions, including an underwriting framework that uses risk scores based on species suitability, urbanization, and future climate change models."@en ;
-  dcterms:modified "2024-01-01"^^xsd:date ;
+  dcterms:license <https://www.apache.org/licenses/LICENSE-2.0> ;
+  dcterms:modified "2026-12-07"^^xsd:date ;
   dcterms:title "BIOFIN-EU Biodiversity Finance Ontology"@en ;
   rdfs:comment "An ontology help facilitate biodiversity finance and nature-based solutions investment."@en ;
   rdfs:label "BIOFIN-EU Ontology"@en ;
